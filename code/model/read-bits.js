@@ -302,6 +302,21 @@ async function main() {
     }
   }
 
+  // Data-Q read as 18 BCD digits, one per 4 bits, as hex characters.
+  function bcdFromQ(dataQ) {
+    const bcd = []
+    for (let j = 0; j < 18; j++) {
+      let v = 0
+      let mask = 0x08
+      for (let i = 0; i < 4; i++) {
+        if (dataQ[j * 4 + i] === 1) v |= mask
+        mask >>= 1
+      }
+      bcd.push(v.toString(16))
+    }
+    return bcd
+  }
+
   const sectors = []
 
   function createSector() {
@@ -613,16 +628,7 @@ async function main() {
         }
         case 2: {
           // if mode 2 is used, it needs to occupy at least 1% of the contents
-          const bcd = []
-          for (let j = 0; j < 18; j++) {
-            let v = 0
-            let mask = 0x08
-            for (let i = 0; i < 4; i++) {
-              if (dataQ[j * 4 + i] === 1) v |= mask
-              mask >>= 1
-            }
-            bcd.push(v.toString(16))
-          }
+          const bcd = bcdFromQ(dataQ)
           sectorLog(
             ' . Mode 2, UPC: ' +
             bcd.slice(0, 13).join('') +
@@ -633,16 +639,7 @@ async function main() {
         }
         case 3: {
           // if mode 3 is used, it needs to occupy at least 1% of the contents
-          const bcd = []
-          for (let j = 0; j < 18; j++) {
-            let v = 0
-            let mask = 0x08
-            for (let i = 0; i < 4; i++) {
-              if (dataQ[j * 4 + i] === 1) v |= mask
-              mask >>= 1
-            }
-            bcd.push(v.toString(16))
-          }
+          const bcd = bcdFromQ(dataQ)
           const l = []
           for (let j = 0; j < 5; j++) {
             let v = 0
@@ -664,16 +661,7 @@ async function main() {
           break
         }
         default: {
-          const bcd = []
-          for (let j = 0; j < 18; j++) {
-            let v = 0
-            let mask = 0x08
-            for (let i = 0; i < 4; i++) {
-              if (dataQ[j * 4 + i] === 1) v |= mask
-              mask >>= 1
-            }
-            bcd.push(v.toString(16))
-          }
+          const bcd = bcdFromQ(dataQ)
           sectorLog(' . Mode ' + adr + ', unknown format: ' + bcd.join(''))
           break
         }

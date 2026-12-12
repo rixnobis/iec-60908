@@ -124,6 +124,20 @@ class Encoder {
     this.debug = debug
   }
 
+  // Debugging helper: logs the vector an ECC was computed over for frame i, and
+  // the parity it got, inverted as it is stored.
+  debugECC(i, label, v, parity) {
+    const hcoeffs = []
+    for (let i = 0; i < v.length; i++) {
+      hcoeffs[i] = tohex(v[i])
+    }
+    const hparity = []
+    for (let i = 0; i < parity.length; i++) {
+      hparity[i] = tohex(parity[i] ^ 0xff)
+    }
+    console.log('s' + (this.counter + '').padStart(2, '0') + 'f' + (i + '').padStart(2, '0') + ': computing ' + label + ' over: ' + hcoeffs + ' and got ' + hparity)
+  }
+
   /* The subChannel array is mandatory if the writer is the EFM stream transform,
      and cannot be present if it's a simple file. Sectors won't be written out until
      enough data has been gathered to do so. What this means is that data is always
@@ -233,15 +247,7 @@ class Encoder {
         const v = [].concat(v1, v2)
         const c2 = rs.encodeC2(v)
         if (this.debug) {
-          const hcoeffs = []
-          for (let i = 0; i < v.length; i++) {
-            hcoeffs[i] = tohex(v[i])
-          }
-          const hc2 = []
-          for (let i = 0; i < c2.length; i++) {
-            hc2[i] = tohex(c2[i] ^ 0xff)
-          }
-          console.log('s' + (this.counter + '').padStart(2, '0') + 'f' + (i + '').padStart(2, '0') + ': computing C2[' + n + '] over: ' + hcoeffs + ' and got ' + hc2)
+          this.debugECC(i, 'C2[' + n + ']', v, c2)
         }
         // The C2 data is inverted, so we need to XOR it with 0xff for the storage.
         c2v.push(c2[n] ^ 0xff)
@@ -280,15 +286,7 @@ class Encoder {
         const v = [].concat(v1, v2)
         const c2 = rs.encodeC2(v)
         if (this.debug) {
-          const hcoeffs = []
-          for (let i = 0; i < v.length; i++) {
-            hcoeffs[i] = tohex(v[i])
-          }
-          const hc2 = []
-          for (let i = 0; i < c2.length; i++) {
-            hc2[i] = tohex(c2[i] ^ 0xff)
-          }
-          console.log('s' + (this.counter + '').padStart(2, '0') + 'f' + (i + '').padStart(2, '0') + ': computing C2f[' + n + '] over: ' + hcoeffs + ' and got ' + hc2)
+          this.debugECC(i, 'C2f[' + n + ']', v, c2)
         }
         // The future-C2 isn't for actual data line output, so we don't need to
         // actually invert it, only to re-invert it right after in the C1 computation.
@@ -325,15 +323,7 @@ class Encoder {
         }
         const c1 = rs.encodeC1(v)
         if (this.debug) {
-          const hcoeffs = []
-          for (let i = 0; i < v.length; i++) {
-            hcoeffs[i] = tohex(v[i])
-          }
-          const hc1 = []
-          for (let i = 0; i < c1.length; i++) {
-            hc1[i] = tohex(c1[i] ^ 0xff)
-          }
-          console.log('s' + (this.counter + '').padStart(2, '0') + 'f' + (i + '').padStart(2, '0') + ': computing C1[1,3] over: ' + hcoeffs + ' and got ' + hc1)
+          this.debugECC(i, 'C1[1,3]', v, c1)
         }
         c1v[1] = c1[1] ^ 0xff
         c1v[3] = c1[3] ^ 0xff
@@ -368,15 +358,7 @@ class Encoder {
         }
         const c1 = rs.encodeC1(v)
         if (this.debug) {
-          const hcoeffs = []
-          for (let i = 0; i < v.length; i++) {
-            hcoeffs[i] = tohex(v[i])
-          }
-          const hc1 = []
-          for (let i = 0; i < c1.length; i++) {
-            hc1[i] = tohex(c1[i] ^ 0xff)
-          }
-          console.log('s' + (this.counter + '').padStart(2, '0') + 'f' + (i + '').padStart(2, '0') + ': computing C1[0,2] over: ' + hcoeffs + ' and got ' + hc1)
+          this.debugECC(i, 'C1[0,2]', v, c1)
         }
         c1v[0] = c1[0] ^ 0xff
         c1v[2] = c1[2] ^ 0xff
